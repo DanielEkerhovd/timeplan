@@ -4,10 +4,13 @@
 // Two jobs per team, both idempotent, so a missed or doubled call does no harm:
 //
 //   1. The weekly post. On the chosen weekday, once the chosen time has passed
-//      on the team's own clock, post the target week if it is not up yet. The
-//      target is the week containing "today + 1 day": Sunday evening means next
-//      week, Monday morning means this one. Missing the exact minute does not
-//      matter — it posts on the next call after the time, the same day.
+//      on the team's own clock, announce the target week — the week containing
+//      "today + 1 day" (targetWeek in time.ts), the same week "Post now" uses.
+//      Missing the exact minute does not matter: it posts on the next call
+//      after the time, the same day. It happens once per week, because the week
+//      it announced is written down (last_post_week); before that, a manual
+//      post on another week made the clock post again five minutes later, with
+//      a second ping for the team.
 //
 //   2. Keep the living post current. Rebuild it from the database and PATCH
 //      only when something actually changed (a content hash says so). Silent:
@@ -31,7 +34,7 @@ export const config = { runtime: 'edge' }
 import { env, json, text } from '../_lib/env'
 import { db } from '../_lib/supabase'
 import type { DiscordSchedule, WeekPost } from '../_lib/supabase'
-import { addDays, localNow, mondayOf, timeToMinutes } from '../_lib/time'
+import { localNow, mondayOf, targetWeek, timeToMinutes } from '../_lib/time'
 import { ensureWeekPost } from '../_lib/week'
 import { drainOutbox } from '../_lib/updates'
 import { sendReminders } from '../_lib/reminders'
@@ -77,11 +80,19 @@ export default async function handler(req: Request): Promise<Response> {
     try {
       // 1. The weekly post.
       if (s.post_enabled && now.isodow === s.post_dow && now.minutes >= timeToMinutes(s.post_at)) {
-        const target = mondayOf(addDays(now.dateKey, 1))
-        if (!live || live.week_start !== target) {
+        const target = targetWeek(now.dateKey)
+        if (s.last_post_week !== target && (!live || live.week_start !== target)) {
           const r = await ensureWeekPost(s.team_id, target, 'scheduled')
+          // Stemples uansett utfall: ellers prøver klokka igjen om fem minutter,
+          // hele dagen, og et lag som mangler kanal får ikke noe av det.
+          await db.update('discord_schedules', { team_id: `eq.${s.team_id}` }, { last_post_week: target })
           out[s.team_id] = `${r.action}${r.detail ? ` (${r.detail})` : ''}`
           continue
+        }
+        // Uka står alt i kanalen: stemple den, så den ikke annonseres på nytt
+        // om noen poster en annen uke senere samme dag.
+        if (s.last_post_week !== target && live?.week_start === target) {
+          await db.update('discord_schedules', { team_id: `eq.${s.team_id}` }, { last_post_week: target })
         }
       }
       // 2. Keep the living post current, as long as its week is not over.

@@ -70,6 +70,21 @@ export function mondayOf(dateKey: string): string {
   return addDays(dateKey, -(dow - 1))
 }
 
+/**
+ * Hvilken uke boten skal ha oppe: den som inneholder i morgen.
+ *
+ * Søndag kveld betyr uka som starter i morgen, mandag morgen betyr uka som
+ * så vidt har begynt, og alle andre dager betyr uka vi står i. Da viser den
+ * festede posten alltid en uke som er i gang eller starter i morgen — aldri
+ * en uke som ligger seks dager fram.
+ *
+ * Både klokka og «Post now» bruker denne. Det er hele poenget: to regler ville
+ * betydd at knappen dro posten én vei og klokka den andre.
+ */
+export function targetWeek(todayKey: string): string {
+  return mondayOf(addDays(todayKey, 1))
+}
+
 export function isoWeek(mondayKey: string): { year: number; week: number } {
   const d = new Date(mondayKey + 'T00:00:00Z')
   const thursday = new Date(d.getTime() + 3 * 86_400_000)

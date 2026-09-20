@@ -997,7 +997,12 @@ function SendsCard({ team, state, run }: { team: MyTeam; state: DiscordState; ru
     // two columns end together, and the rows share the extra room evenly.
     <Card className="flex flex-1 flex-col gap-2.5">
       <h3 className="text-[15px] font-extrabold">What the bot sends</h3>
-      <SendRow title="Week plan" sub="Posted once a week, then kept up to date." on={s.post_enabled} onToggle={(v) => save({ post_enabled: v })}>
+      <SendRow
+        title="Week plan"
+        sub="Posted once a week, then kept up to date. It always shows the week that is running, or the one starting tomorrow — so posting on a Sunday means next week, and any other day means this one."
+        on={s.post_enabled}
+        onToggle={(v) => save({ post_enabled: v })}
+      >
         <Dropdown look="pill" value={s.post_dow} options={DOW_OPTIONS} search={false} onChange={(v) => save({ post_dow: v })} />
         <Dropdown look="pill" value={shortTime(s.post_at)} options={TIME_OPTIONS} search={false} onChange={(v) => save({ post_at: v })} />
         <PostNow team={team} />
@@ -1039,18 +1044,30 @@ function PostNow({ team }: { team: MyTeam }) {
   const [said, setSaid] = useState<string | null>(null);
   if (said) return <span className="self-center text-[12.5px] font-bold text-green-ink">{said}</span>;
   return (
+    <Tip text="Posts the same week the schedule would — the one running now, or the one starting tomorrow" wide>
     <Pill
       disabled={busy}
       onClick={() => {
         setBusy(true);
-        postWeekNow(team.id, "this")
-          .then((r) => setSaid(r.action === "posted" ? "Posted." : r.action === "edited" ? "Brought up to date." : r.action === "unchanged" ? "Already current." : `Skipped: ${r.detail ?? "nothing to post"}`))
+        postWeekNow(team.id)
+          .then((r) =>
+            setSaid(
+              r.action === "posted"
+                ? `Posted week ${r.week ?? ""}`.trim() + "."
+                : r.action === "edited"
+                  ? "Brought up to date."
+                  : r.action === "unchanged"
+                    ? "Already current."
+                    : `Skipped: ${r.detail ?? "nothing to post"}`,
+            ),
+          )
           .catch((err) => setSaid(explain(err)))
           .finally(() => setBusy(false));
       }}
     >
       {busy ? "Posting\u2026" : "Post now"}
     </Pill>
+    </Tip>
   );
 }
 

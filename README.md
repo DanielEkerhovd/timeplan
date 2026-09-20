@@ -162,6 +162,16 @@ Det som ble sjekket og var i orden: eier-sjekk på hvert endepunkt med lagets id
 
 Loggen fyller nå hele kolonnen og ruller. Basen tar vare på 150 rader per lag (0027), appen henter 60.
 
+## Én uke, ett sted: posten og «Post now» (0029)
+
+Søndag 20. september gikk den planlagte posten ut med uke 39. «Post now» postet uke 38 — knappen sa alltid «uka vi står i» — og fem minutter senere dro klokka den tilbake til uke 39, med en ny ping til hele laget.
+
+Nå er regelen ett sted: `targetWeek()` i time.ts, «uka som inneholder i morgen». Søndag betyr neste uke, alle andre dager betyr uka vi står i. Både klokka og knappen bruker den, så de kan ikke dra hver sin vei, og knappen sier hvilken uke den postet. Den festede posten viser dermed alltid en uke som er i gang eller starter i morgen — aldri en som ligger seks dager fram.
+
+I tillegg står det nå skrevet ned hvilken uke som sist ble annonsert (`discord_schedules.last_post_week`). Før var «er uka postet?» utledet av hva som tilfeldigvis lå i kanalen, og da kunne én manuell post på feil uke utløse en ny ping. Nå annonseres en uke én gang.
+
+Pingen sjekkes også rett før den brukes: er rollen slettet på Discord, blir `<@&id>` til «@unknown-role» hos alle som leser — en ping ingen får, med en merkelapp ingen skjønner. Boten spør om rollen finnes, pinger medlemmene i stedet om den er borte, og sier fra i loggen. Gjelder både ukeposten og kortet om nye aktiviteter.
+
 ## Rydd bort alt boten har lagt ut (0028)
 
 Bak «Advanced» nederst på Discord-fanen: en knapp som tar ned hver melding boten har lagt ut for dette laget — ukeplaner, endringer, påminnelser, purringer, testmeldinger, i kanal og i DM. Eieren må skrive lagets navn først, og serveren krever det samme.

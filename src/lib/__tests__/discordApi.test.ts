@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readState, signState, verifyDiscordSignature } from "../../../api/_lib/crypto";
-import { addDays, isoWeek, localNow, localToInstant, mondayOf, timeToMinutes } from "../../../api/_lib/time";
+import { addDays, isoWeek, localNow, localToInstant, mondayOf, targetWeek, timeToMinutes } from "../../../api/_lib/time";
 import { buildWeekMessage, pingLine } from "../../../api/_lib/message";
 import type { BotWeek } from "../../../api/_lib/message";
 
@@ -53,6 +53,16 @@ describe("team clock", () => {
     expect(mondayOf(addDays("2026-09-19", 1))).toBe("2026-09-14");
     expect(isoWeek("2026-09-14")).toEqual({ year: 2026, week: 38 });
     expect(timeToMinutes("20:00:00")).toBe(1200);
+  });
+  it("gives the clock and Post now the same week, every day of the week", () => {
+    // Sunday evening is the one day that means next week. The button used to
+    // say "this week" here, and dragged the post back a week.
+    expect(targetWeek("2026-09-20")).toBe("2026-09-21");
+    expect(isoWeek(targetWeek("2026-09-20"))).toEqual({ year: 2026, week: 39 });
+    // Every other day: the week we are in.
+    for (const day of ["2026-09-14", "2026-09-15", "2026-09-17", "2026-09-19"]) {
+      expect(targetWeek(day)).toBe("2026-09-14");
+    }
   });
 });
 

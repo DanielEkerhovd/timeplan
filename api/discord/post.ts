@@ -9,7 +9,7 @@ import { guard, HttpError, json } from '../_lib/env'
 import { db, log, requireEditor, requireOwner, requireUser, throttle } from '../_lib/supabase'
 import { forget, postAndRecord, wipeMessages } from '../_lib/sent'
 import type { DiscordChannel, DiscordLink, WeekPost } from '../_lib/supabase'
-import { addDays, localNow, mondayOf } from '../_lib/time'
+import { isoWeek, localNow, targetWeek } from '../_lib/time'
 import { COMPONENTS_V2, ensureWeekPost } from '../_lib/week'
 import { drainOutbox } from '../_lib/updates'
 import { remindNow } from '../_lib/reminders'
@@ -41,7 +41,7 @@ export default function handler(req: Request): Promise<Response> {
     if (body.action !== 'disconnect' && body.action !== 'wipe') await throttle(teamId)
 
     if (body.action === 'test') return json(await test(teamId))
-    if (body.action === 'post') return json(await postNow(teamId, body.which === 'next' ? 'next' : 'this'))
+    if (body.action === 'post') return json(await postNow(teamId))
     if (body.action === 'nudge_now') return json(await nudgeNow(teamId))
     if (body.action === 'outbox_send') return json(await outboxSend(teamId, body.outbox_id))
     if (body.action === 'outbox_cancel') return json(await outboxCancel(teamId, body.outbox_id))
@@ -155,16 +155,23 @@ async function test(teamId: string) {
 }
 
 
-async function postNow(teamId: string, which: 'this' | 'next') {
+/**
+ * «Post now»: samme uke som klokka ville postet, aldri en annen.
+ *
+ * Før kunne knappen sende den uka vi står i mens den planlagte posten nettopp
+ * hadde lagt ut neste — og så dro klokka det tilbake fem minutter etterpå, med
+ * en ny ping. Én regel (targetWeek) gjør at knappen og klokka alltid sikter
+ * samme sted; trykker du to ganger, skjer det ingenting andre gangen.
+ */
+async function postNow(teamId: string) {
   const team = await db.one<{ timezone: string }>('teams', { id: `eq.${teamId}`, select: 'timezone' })
   if (!team) throw new HttpError(404, 'team not found')
-  const today = localNow(team.timezone).dateKey
-  const monday = mondayOf(which === 'next' ? addDays(today, 7) : today)
+  const monday = targetWeek(localNow(team.timezone).dateKey)
   try {
     const r = await ensureWeekPost(teamId, monday, 'manual')
     // "posted" logs itself; the other outcomes leave a row too, so the throttle sees every press.
     if (r.action !== 'posted') await log(teamId, 'week_post', `Post now: ${r.action}${r.detail ? ` (${r.detail})` : ''}`, r.action !== 'skipped')
-    return r
+    return { ...r, week: isoWeek(monday).week, week_start: monday }
   } catch (err) {
     throw new HttpError(409, explain(err))
   }

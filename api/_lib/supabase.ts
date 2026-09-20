@@ -139,6 +139,8 @@ export interface DiscordChannel {
 }
 export interface DiscordSchedule {
   team_id: string
+  /** Mandagen i uka som sist ble annonsert. Holder pingen til én gang per uke. */
+  last_post_week: string | null
   post_enabled: boolean
   post_dow: number
   post_at: string

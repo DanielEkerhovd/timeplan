@@ -253,6 +253,26 @@ export function topPosition(roles: Role[], member: GuildMember): number {
  * the bottom, next to whatever is already there); then the older role, the one
  * with the smaller id, ranks higher.
  */
+/**
+ * Står ping-rollen fortsatt på serveren?
+ *
+ * En `<@&id>` for en rolle som ikke finnes rendres som «@unknown-role» hos
+ * alle som leser kanalen — en ping ingen får, med en merkelapp ingen skjønner.
+ * Rollen kan ha blitt slettet på Discord når som helst, og vi får ikke beskjed.
+ * Derfor spør vi rett før vi pinger.
+ *
+ * Kan vi ikke spørre (rate limit, nede), svarer vi ja: da pinger vi som før,
+ * i stedet for å ramse opp alle navnene på et innfall.
+ */
+export async function pingRoleAlive(guildId: string, roleId: string): Promise<boolean> {
+  try {
+    const roles = await discord<Role[]>('GET', `/guilds/${guildId}/roles`)
+    return roles.some((r) => r.id === roleId)
+  } catch {
+    return true
+  }
+}
+
 export function roleAbove(a: Role, b: Role): boolean {
   if (a.position !== b.position) return a.position > b.position
   return BigInt(a.id) < BigInt(b.id)

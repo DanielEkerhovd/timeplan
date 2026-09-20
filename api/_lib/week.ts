@@ -1,7 +1,7 @@
 // The one living week post per team: post it, keep it current, replace it
 // when the week turns. The message itself is built in message.ts.
 
-import { channelInGuild, discord, explain, DiscordError } from './discord'
+import { channelInGuild, discord, explain, pingRoleAlive, DiscordError } from './discord'
 import { env } from './env'
 import { db, log } from './supabase'
 import { forget, record } from './sent'
@@ -95,7 +95,15 @@ export async function ensureWeekPost(teamId: string, mondayKey: string, reason: 
     return { action: 'skipped', detail: 'channel not in guild' }
   }
 
-  const msg = buildWeekMessage(week, { ping: pingLine(week, link), link, appUrl: env.appUrl() })
+  // Rollen kan være slettet på Discord siden sist. Da blir pingen til
+  // «@unknown-role» for alle som leser — vi pinger heller medlemmene, og sier
+  // fra i loggen hvorfor.
+  let pinger = link
+  if (link.ping_mode === 'role' && link.ping_role_id && !(await pingRoleAlive(link.guild_id, link.ping_role_id))) {
+    pinger = { ...link, ping_mode: 'members', ping_role_id: null, managed_role: false }
+    await log(teamId, 'week_post', 'The ping role is gone from the server, so the post pinged the members instead', false, 'Pick a role again, or switch to pinging members, under Who gets pinged.')
+  }
+  const msg = buildWeekMessage(week, { ping: pingLine(week, pinger), link: pinger, appUrl: env.appUrl() })
   const hash = await contentHash(buildWeekMessage(week, { ping: null, link, appUrl: env.appUrl() }))
   let posted: Message
   try {

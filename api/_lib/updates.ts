@@ -3,7 +3,7 @@
 // 0019/0020) with a two-minute wait so a burst of edits becomes one card; the
 // cron drains the queue here.
 
-import { channelInGuild, discord, DiscordError, explain } from './discord'
+import { channelInGuild, discord, DiscordError, explain, pingRoleAlive } from './discord'
 import { db, log } from './supabase'
 import { postAndRecord } from './sent'
 import type { DiscordChannel, DiscordLink, DiscordSchedule } from './supabase'
@@ -116,6 +116,23 @@ async function deliver(teamId: string, ctx: TeamCtx, card: Record<string, unknow
   return messageId
 }
 
+/**
+ * Hvem et kort om nye aktiviteter pinger: rollen, eller hvert medlem.
+ *
+ * Er rollen slettet på Discord, blir `<@&id>` til «@unknown-role» — en ping
+ * ingen får. Da ramser vi heller opp medlemmene, og laget får beskjeden sin.
+ */
+async function newAudience(teamId: string, ctx: TeamCtx): Promise<Audience> {
+  const { link } = ctx
+  if (link.ping_mode === 'role' && link.ping_role_id && (await pingRoleAlive(link.guild_id, link.ping_role_id))) {
+    return forRole(link.ping_role_id)
+  }
+  if (link.ping_mode === 'role' && link.ping_role_id) {
+    await log(teamId, 'update', 'The ping role is gone from the server, so the card pinged the members instead', false, 'Pick a role again, or switch to pinging members, under Who gets pinged.')
+  }
+  return forPeople(await teamPeople(teamId, false))
+}
+
 const KIND_LABEL = { new: 'New', changed: 'Changed', cancelled: 'Cancelled' } as const
 
 async function fail(row: OutboxRow, err: unknown): Promise<string> {
@@ -187,7 +204,7 @@ export async function drainOutbox(limit = 20, onlyTeam?: string, onlyRow?: numbe
     for (let i = 0; i < rows.length; i += 5) {
       const batch = rows.slice(i, i + 5)
       try {
-        const audience = ctx.link.ping_mode === 'role' && ctx.link.ping_role_id ? forRole(ctx.link.ping_role_id) : forPeople(await teamPeople(teamId, false))
+        const audience = await newAudience(teamId, ctx)
         const card = buildNewSessionsCard(batch, ctx.timezone, audience)
         const dmCard = (me: string) => buildNewSessionsCard(batch, ctx.timezone, silent, [], { team: ctx.name, me })
         const messageId = await deliver(teamId, ctx, card, audience, await teamPeople(teamId, true), dmCard)

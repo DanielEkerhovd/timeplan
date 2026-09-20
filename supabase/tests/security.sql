@@ -880,6 +880,14 @@ select pg_temp.expect_denied('eier kan ikke stemple påminnelsen selv',
 select pg_temp.expect_denied('eier kan ikke se utvalget for påminnelser',
   'select * from public.discord_reminder_candidates()');
 reset role;
+-- Utvalget ser bare dager i vinduet (i går til om tre dager), og «torsdag denne
+-- uka» ligger bak oss fra torsdag kveld og ut helga. Dra aktiviteten fram til i
+-- dag når det har skjedd: da gir testen samme svar uansett hvilken dag den
+-- kjøres, og aktiviteten blir liggende i uka som er postet — som resten av
+-- utbokstestene under bygger på. Flyttingen legger en endring i utboksen; den
+-- er ferdig testet over, og ryddes bort.
+update public.events set date = greatest(:'dato'::date, current_date) where id = :'outbox_event';
+delete from public.discord_outbox where team_id = :'team_a';
 select pg_temp.expect_count('aktiviteten er kandidat før stempling',
   format('select 1 from public.discord_reminder_candidates() where event_id = %L', :'outbox_event'), 1);
 update public.events set reminder_sent_at = now() where id = :'outbox_event';

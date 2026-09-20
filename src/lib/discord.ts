@@ -26,6 +26,8 @@ export interface DiscordChannel {
 }
 export interface DiscordSchedule {
   team_id: string;
+  /** The Monday the scheduled post last announced. The server owns it. */
+  last_post_week: string | null;
   post_enabled: boolean;
   post_dow: number;
   post_at: string;
@@ -253,10 +255,15 @@ export function outboxAction(teamId: string, id: number, action: "outbox_send" |
   });
 }
 
-export function postWeekNow(teamId: string, which: "this" | "next") {
-  return api<{ action: "posted" | "edited" | "unchanged" | "skipped"; detail?: string }>("/api/discord/post", {
+/**
+ * Post the week now. Which week is the server's call — the same one the
+ * schedule would post, so the button and the clock never pull in opposite
+ * directions.
+ */
+export function postWeekNow(teamId: string) {
+  return api<{ action: "posted" | "edited" | "unchanged" | "skipped"; detail?: string; week?: number; week_start?: string }>("/api/discord/post", {
     method: "POST",
-    body: JSON.stringify({ team: teamId, action: "post", which }),
+    body: JSON.stringify({ team: teamId, action: "post" }),
   });
 }
 
