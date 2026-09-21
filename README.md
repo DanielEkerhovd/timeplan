@@ -162,6 +162,21 @@ Det som ble sjekket og var i orden: eier-sjekk på hvert endepunkt med lagets id
 
 Loggen fyller nå hele kolonnen og ruller. Basen tar vare på 150 rader per lag (0027), appen henter 60.
 
+## Toppen av kortene: merkelapp over, navn som overskrift
+
+«Reminder · Match vs Tjalve» på én linje gjorde beskjedtypen og aktiviteten til én lang tittel, og det eneste folk egentlig leser — hva det gjelder — lå bakerst. Nå står typen som en liten merkelapp over, og navnet får overskrifta for seg selv:
+
+```
+-# Reminder
+## Match vs Tjalve
+**Tuesday** 22 September 2026
+19:00 – 22:00
+starts in 21 hours
+@Fabe @L D H @NasQai @SoK
+```
+
+Samme form på alle kortene (`head()` i updateCard.ts): New, Moved, Changed, Cancelled, Reminder. I en DM henger lagnavnet på merkelappen — `-# Reminder · Playwell Quackers` — i stedet for å ligge på en egen linje under overskrifta. Leserekkefølgen er den samme overalt: hva slags beskjed, hva det gjelder, når, hvem.
+
 ## api/ blir typesjekket (tsconfig)
 
 `tsc -b` pekte bare på `tsconfig.app.json` og `tsconfig.node.json`. `tsconfig.api.json` fantes, men ingen refererte til den — så hele `api/`-mappa gikk gjennom bygg, lint og tester uten at noen så på typene. En `teamId` som ikke fantes i sitt eget scope slapp helt ut i produksjon og feilet først når noen endret en aktivitet.

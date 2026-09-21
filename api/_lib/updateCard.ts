@@ -89,6 +89,22 @@ function whenShort(s: Snapshot, tz: string): string {
   return `<t:${at(s, s.start_hour, tz)}:f>`
 }
 
+/**
+ * Toppen av et kort: hva slags beskjed det er, i det små, og så navnet på
+ * aktiviteten som overskrift.
+ *
+ * «Reminder · Match vs Tjalve» på én linje gjorde beskjedtypen og aktiviteten
+ * til én lang tittel, og det eneste folk egentlig leser — hva det gjelder —
+ * lå bakerst og ble klippet. Nå står «Reminder» som en liten merkelapp over,
+ * og navnet får overskrifta for seg selv.
+ *
+ * I en DM henger lagnavnet på merkelappen: kortet kommer fra én av flere lag
+ * boten jobber for, og det må stå et sted uten å ta plassen til aktiviteten.
+ */
+function head(label: string, name: string, dm?: DmView): string {
+  return `-# ${dm ? `${label} · ${dm.team}` : label}\n## ${name}`
+}
+
 const sameTime = (a: Snapshot, b: Snapshot) => a.date === b.date && a.start_hour === b.start_hour && a.end_hour === b.end_hour
 
 /** The row id rides in the button, so a click can redraw the card it sits on without any lookup by message. */
@@ -120,7 +136,6 @@ export function buildUpdateCard(row: OutboxRow, tz: string, people: string[], dm
   const before = payload.before
   const audience = dm ? silent : forPeople(people)
   const chips = dm ? null : audience.line
-  const team = dm ? `-# ${dm.team}\n` : ''
   let heading: string
   let line: string
   let accent = GATHER_GREEN
@@ -131,21 +146,21 @@ export function buildUpdateCard(row: OutboxRow, tz: string, people: string[], dm
     return buildNewSessionsCard([row], tz, silent, [people], dm)
   } else if (kind === 'changed' && after && before) {
     const moved = !sameTime(before, after)
-    heading = `## ${moved ? 'Moved' : 'Changed'} · ${title(after)}`
+    heading = head(moved ? 'Moved' : 'Changed', title(after), dm)
     line = moved
       ? `~~${whenShort(before, tz)}~~ →\n${whenLines(after, tz)}`
       : `${whenLines(after, tz)}${title(before) !== title(after) ? `\n-# was ${title(before)}` : ''}`
     if (chips) line += `\n${chips}`
     if (dm) line += `\n${standing(people, dm.me, 'changed')}`
     accent = ACCENT[after.color] ?? GATHER_GREEN
-    blocks.push({ type: 10, content: `${heading}\n${team}${line}\n${WIDTH}` }, buttons(row, 'Still in'))
+    blocks.push({ type: 10, content: `${heading}\n${line}\n${WIDTH}` }, buttons(row, 'Still in'))
   } else if (kind === 'cancelled' && before) {
-    heading = `## Cancelled · ${title(before)}`
+    heading = head('Cancelled', title(before), dm)
     line = `~~${whenShort(before, tz)}~~`
     if (chips) line += `\n${chips}`
     if (dm) line += `\nYou had said yes to this one.`
     accent = ACCENT[before.color] ?? GATHER_GREEN
-    blocks.push({ type: 10, content: `${heading}\n${team}${line}\n${WIDTH}` })
+    blocks.push({ type: 10, content: `${heading}\n${line}\n${WIDTH}` })
   } else {
     blocks.push({ type: 10, content: `## Update\n${WIDTH}` })
   }
@@ -193,12 +208,12 @@ export function buildNudgeCard(o: { weekStart: string; missing: Missing[]; total
 export function buildReminderCard(s: Snapshot, tz: string, people: string[], today: string, dm?: DmView): Record<string, unknown> {
   const audience = dm ? silent : forPeople(people)
   const start = unix(localToInstant(s.date, s.start_hour, 0, tz))
-  const heading = `## Reminder · ${title(s)}`
+  const heading = head('Reminder', title(s), dm)
   // The date on its own line: a reminder can land a day or more ahead, and
   // "Tuesday 18:00" does not say which Tuesday.
   const day = s.date === today ? '**Today**' : `**${dayName(s.date)}**`
   let line = `${day} <t:${start}:D>\n<t:${start}:t> – <t:${at(s, s.end_hour, tz)}:t>\nstarts <t:${start}:R>`
-  if (dm) line = `-# ${dm.team}\n${line}\n${standing(people, dm.me, 'changed')}`
+  if (dm) line += `\n${standing(people, dm.me, 'changed')}`
   else if (audience.line) line += `\n${audience.line}`
   const blocks: Record<string, unknown>[] = [
     { type: 10, content: `${heading}\n${line}\n${WIDTH}` },
@@ -222,16 +237,17 @@ export function buildNewSessionsCard(rows: OutboxRow[], tz: string, audience: Au
   const items = rows.filter((r) => r.payload.after).slice(0, 5)
   const first = items[0]?.payload.after
   const accent = first ? (ACCENT[first.color] ?? GATHER_GREEN) : GATHER_GREEN
-  const heading = items.length === 1 && first ? `## New · ${title(first)}` : `## ${items.length} new sessions`
+  const heading = head('New', items.length === 1 && first ? title(first) : `${items.length} sessions`, dm)
   // Who has said yes so far, per session. Empty when the card first goes out;
   // filled in as people press Join. In a DM it is where the reader stands.
   const who = (i: number) => (dm ? `\n${standing(people[i] ?? [], dm.me, 'new')}` : people[i]?.length ? `\n${people[i].map((id) => `<@${id}>`).join(' ')}` : '')
   if (dm) audience = silent
   const blocks: Record<string, unknown>[] = []
   const top = [heading]
-  if (dm) top.push(`-# ${dm.team}`)
-  if (audience.line) top.push(audience.line)
+  // Én aktivitet: tid først, ping til slutt — samme leserekkefølge som på
+  // påminnelsen. Flere: pingen hører til øverst, for aktivitetene kommer under.
   if (items.length === 1 && first) top.push(whenLines(first, tz) + who(0))
+  if (audience.line) top.push(audience.line)
   blocks.push({ type: 10, content: `${top.join('\n')}\n${WIDTH}` })
   if (items.length === 1) {
     blocks.push(buttons(items[0], 'Join'))

@@ -138,7 +138,7 @@ describe("change cards", () => {
   it("a new session pings the team once and offers Join, with the queue row id in the button", () => {
     const msg = buildNewSessionsCard([base], "Europe/Oslo", forPeople(["100", "200"])) as { allowed_mentions: { users: string[] } };
     expect(msg.allowed_mentions.users).toEqual(["100", "200"]);
-    expect(text(msg)).toContain("## New · Scrim vs Foxes");
+    expect(text(msg)).toContain("-# New\\n## Scrim vs Foxes");
     expect(text(msg)).toContain("<@100> <@200>");
     expect(text(msg)).toContain("uj:22222222-2222-4222-8222-222222222222:1");
   });
@@ -146,7 +146,7 @@ describe("change cards", () => {
     const rows: OutboxRow[] = [base, { ...base, id: 2, event_id: "33333333-3333-4333-8333-333333333333", payload: { after: { ...snap, title: "VOD", opponent: null, date: "2026-09-17" } } }];
     const msg = buildNewSessionsCard(rows, "Europe/Oslo", forRole("555"), [["100"], []]) as { allowed_mentions: { roles: string[] } };
     expect(msg.allowed_mentions.roles).toEqual(["555"]);
-    expect(text(msg)).toContain("## 2 new sessions");
+    expect(text(msg)).toContain("-# New\\n## 2 sessions");
     expect(text(msg)).toContain("<@&555>");
     expect(text(msg)).toContain("uj:22222222-2222-4222-8222-222222222222:1");
     expect(text(msg)).toContain("uj:33333333-3333-4333-8333-333333333333:2");
@@ -156,7 +156,7 @@ describe("change cards", () => {
     const row: OutboxRow = { ...base, kind: "changed", payload: { before: snap, after: { ...snap, date: "2026-09-16" } } };
     const msg = buildUpdateCard(row, "Europe/Oslo", ["100", "200"]) as { allowed_mentions: { users: string[] } };
     expect(msg.allowed_mentions.users).toEqual(["100", "200"]);
-    expect(text(msg)).toContain("## Moved · Scrim vs Foxes");
+    expect(text(msg)).toContain("-# Moved\\n## Scrim vs Foxes");
     expect(text(msg)).toContain("~~<t:1789495200:f>~~ →");
     expect(text(msg)).toContain("**Wednesday** <t:1789581600:D>");
     expect(text(msg)).toContain("<t:1789581600:t> – <t:1789592400:t>");
@@ -166,7 +166,7 @@ describe("change cards", () => {
     const row: OutboxRow = { ...base, kind: "cancelled", payload: { before: snap, people: ["100"] } };
     const msg = buildUpdateCard(row, "Europe/Oslo", row.payload.people ?? []) as { allowed_mentions: { users: string[] } };
     expect(msg.allowed_mentions.users).toEqual(["100"]);
-    expect(text(msg)).toContain("## Cancelled · Scrim vs Foxes");
+    expect(text(msg)).toContain("-# Cancelled\\n## Scrim vs Foxes");
     expect(text(msg)).not.toContain("custom_id");
   });
   it("the nudge pings who we can reach, names who we cannot, and counts the rest", () => {
@@ -191,7 +191,7 @@ describe("change cards", () => {
   it("a reminder says Today, pings those who said yes, and its buttons are its own", () => {
     const msg = buildReminderCard(snap, "Europe/Oslo", ["100", "200"], "2026-09-15") as { allowed_mentions: { users: string[] } };
     expect(msg.allowed_mentions.users).toEqual(["100", "200"]);
-    expect(text(msg)).toContain("## Reminder · Scrim vs Foxes");
+    expect(text(msg)).toContain("-# Reminder\\n## Scrim vs Foxes");
     expect(text(msg)).toContain("**Today** <t:1789495200:D>");
     expect(text(msg)).toContain("<t:1789495200:t> – <t:1789506000:t>");
     expect(text(msg)).toContain("<@100> <@200>");
@@ -200,6 +200,8 @@ describe("change cards", () => {
     expect(text(later)).toContain("**Tuesday** <t:1789495200:D>");
     const dm = buildReminderCard(snap, "Europe/Oslo", ["100", "200"], "2026-09-15", { team: "Quackers", me: "100" }) as { allowed_mentions: { users: string[] } };
     expect(dm.allowed_mentions.users).toEqual([]);
+    // Merkelappen bærer lagnavnet i en DM, så overskrifta er bare aktiviteten.
+    expect(text(dm)).toContain("-# Reminder · Quackers\\n## Scrim vs Foxes");
     expect(text(dm)).toContain("You're in");
     expect(text(dm)).toContain("1 other in");
   });
@@ -208,7 +210,7 @@ describe("change cards", () => {
     const fresh = buildNewSessionsCard([base], "Europe/Oslo", forRole("555"), [], dm) as { allowed_mentions: { users: string[]; roles: string[] } };
     expect(fresh.allowed_mentions.roles).toEqual([]);
     expect(text(fresh)).not.toContain("<@");
-    expect(text(fresh)).toContain("-# Quackers");
+    expect(text(fresh)).toContain("-# New · Quackers");
     expect(text(fresh)).toContain("Nobody has answered yet");
     expect(text(fresh)).toContain("uj:22222222-2222-4222-8222-222222222222:1");
 
