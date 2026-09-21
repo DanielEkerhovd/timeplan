@@ -237,7 +237,7 @@ export async function drainOutbox(limit = 20, onlyTeam?: string, onlyRow?: numbe
       const audience = people.length ? forPeople(people) : silent
       const dmTo = people.length ? (await teamPeople(row.team_id, true)).filter((id) => people.includes(id)) : []
       const dmCard = (me: string) => buildUpdateCard(row, ctx.timezone, people, { team: ctx.name, me })
-      const messageId = await deliver(teamId, ctx, card, audience, dmTo, dmCard)
+      const messageId = await deliver(row.team_id, ctx, card, audience, dmTo, dmCard)
       await done([row], messageId)
       const what = row.payload.after ?? row.payload.before
       await log(row.team_id, 'update', `${KIND_LABEL[row.kind]}: ${what ? title(what) : 'session'}`, true)

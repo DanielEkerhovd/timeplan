@@ -162,6 +162,12 @@ Det som ble sjekket og var i orden: eier-sjekk på hvert endepunkt med lagets id
 
 Loggen fyller nå hele kolonnen og ruller. Basen tar vare på 150 rader per lag (0027), appen henter 60.
 
+## api/ blir typesjekket (tsconfig)
+
+`tsc -b` pekte bare på `tsconfig.app.json` og `tsconfig.node.json`. `tsconfig.api.json` fantes, men ingen refererte til den — så hele `api/`-mappa gikk gjennom bygg, lint og tester uten at noen så på typene. En `teamId` som ikke fantes i sitt eget scope slapp helt ut i produksjon og feilet først når noen endret en aktivitet.
+
+Nå er `tsconfig.api.json` med i referansene. Første kjøring fant tre ting: den udefinerte `teamId` i utbokssløyfa, `nudge_mode` som manglet i `DiscordSchedule` på serversiden siden 0024, og `cleanup` som manglet i loggtypen fra 0028.
+
 ## Én uke, ett sted: posten og «Post now» (0029)
 
 Søndag 20. september gikk den planlagte posten ut med uke 39. «Post now» postet uke 38 — knappen sa alltid «uka vi står i» — og fem minutter senere dro klokka den tilbake til uke 39, med en ny ping til hele laget.

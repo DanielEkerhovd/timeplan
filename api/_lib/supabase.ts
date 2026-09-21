@@ -147,6 +147,7 @@ export interface DiscordSchedule {
   nudge_enabled: boolean
   nudge_dow: number
   nudge_at: string
+  nudge_mode: 'channel' | 'dm' | 'both'
   updates_enabled: boolean
   updates_mode: 'channel' | 'dm' | 'both'
   same_day_enabled: boolean
@@ -161,7 +162,7 @@ export interface WeekPost {
   content_hash: string
 }
 
-export async function log(teamId: string, kind: 'week_post' | 'update' | 'reminder' | 'nudge' | 'test' | 'link', summary: string, ok: boolean, detail?: string) {
+export async function log(teamId: string, kind: 'week_post' | 'update' | 'reminder' | 'nudge' | 'test' | 'link' | 'cleanup', summary: string, ok: boolean, detail?: string) {
   try {
     await db.insert('discord_log', { team_id: teamId, kind, summary: summary.slice(0, 200), ok, detail: detail?.slice(0, 500) ?? null })
   } catch (err) {
