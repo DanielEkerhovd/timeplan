@@ -1142,7 +1142,9 @@ function LogCard({ state, last, isOwner, run }: { state: DiscordState; last: Dis
         // overscroll-auto: når lista er på toppen eller botnen, held sida fram med
         // å rulle. overscroll-contain stoppa hjulet heilt, og då stod sida bom
         // fast så lenge peikaren var over loggen.
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-auto">
+        // max-h: ein lang logg skal ikkje strekkje raden, og dermed innstillingskorta
+        // ved sida av. Om lag åtte meldingar synest, resten rullar ein seg ned til.
+        <div className="flex max-h-[360px] min-h-0 flex-1 flex-col overflow-y-auto overscroll-auto pr-1">
           {state.log.map((l, i) => (
             <div key={l.id} className={`grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 py-2.5 ${i ? "border-t border-line-soft" : ""}`}>
               <span className="text-[12px] font-extrabold text-muted">{KIND_LABEL[l.kind]}</span>
