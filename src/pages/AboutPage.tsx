@@ -145,6 +145,9 @@ export default function AboutPage() {
           </Panel>
         </div>
 
+        {/* Tips mellom Discord-korta og resten. Mjuk, varm mørk flate, same i lys og mørk modus. */}
+        <SupportCard />
+
         <div className="grid gap-3 lg:grid-cols-2">
           {/* Personvern: det folk faktisk lurer på når dei blir lagt til. */}
           <Panel
@@ -213,7 +216,6 @@ export default function AboutPage() {
           </Panel>
         </div>
 
-        <SupportCard />
 
         {/* Kontakt: same hierarki som framsida. Éin mørk knapp, Discord lys ved sida av. */}
         <section className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between">
@@ -273,10 +275,10 @@ export default function AboutPage() {
 function SupportCard() {
   const [open, setOpen] = useState(false);
   return (
-    <section className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+    <section className="flex flex-col gap-5 rounded-[20px] bg-[#3a3733] p-6 text-[#f6f5f2] shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex max-w-[520px] flex-col gap-1.5">
         <h2 className="text-[15px] font-extrabold">Support the app</h2>
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="text-[13px] leading-relaxed text-[#cfcbc4]">
           Gatherapp.gg is free, with no ads and nothing behind a paywall. If it
           helps your team, you can buy me a coffee. It goes towards running the
           app and keeping it free for everyone.
@@ -285,7 +287,7 @@ function SupportCard() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-11 shrink-0 items-center justify-center gap-2.5 self-start rounded-full bg-ink px-5 text-[16px] font-bold text-on-ink transition hover:brightness-110 lg:self-auto"
+        className="flex h-11 shrink-0 items-center justify-center gap-2.5 self-start rounded-full bg-[#f6f5f2] px-5 text-[16px] font-bold text-[#1c1b19] transition hover:bg-white lg:self-auto"
       >
         <CoffeeIcon />
         Buy me a coffee
@@ -293,7 +295,7 @@ function SupportCard() {
 
       {open && (
         <Modal onClose={() => setOpen(false)} width={460}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 text-ink">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-surface-2 text-muted">
