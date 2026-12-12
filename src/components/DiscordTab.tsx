@@ -384,7 +384,7 @@ function ChannelList({
         {/* The server's channels scroll inside a box of fixed height, so "create a
             new channel" and the Continue button stay on screen however many
             channels the server has. */}
-        <div className="flex max-h-[360px] flex-col gap-2 overflow-y-auto overscroll-contain rounded-[16px] bg-bg p-2">
+        <div className="flex max-h-[600px] flex-col gap-2 overflow-y-auto overscroll-contain rounded-[16px] bg-bg p-2">
           {rows.length === 0 && <p className="px-3 py-2 text-[14px] text-muted">No channels the bot can post in yet.</p>}
           {rows.map((c) => {
             const off = c.taken || !c.canPost;
