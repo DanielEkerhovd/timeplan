@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { COMMUNITY_DISCORD_URL, DiscordIcon } from "../lib/community";
 import { useTheme, type ThemePref } from "../lib/theme";
 import type { MyTeam } from "../lib/teams";
 import { discordNameFrom } from "../lib/discordName";
@@ -328,7 +329,7 @@ export default function AppShell({
           {/* Merket, nederst. Selve navnet er lavmælt, men merket er synlig —
               inne i appen vet du hvor du er, og slagordet hører hjemme der folk
               som ikke kjenner appen kommer inn: innloggingssida og delingslenka. */}
-          <div className="flex items-center gap-1.5 border-t border-line-soft px-1 pt-3.5">
+          <div className="flex items-center gap-1.5 border-t border-line-soft pt-4">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-ink text-bg">
               <svg
                 width="14"
@@ -351,32 +352,47 @@ export default function AppShell({
                 Planning tool for teams and groups
               </span>
             </div>
+          </div>
+          {/* About og Discord under merket, i to like store boksar. */}
+          <div className="mt-1 grid grid-cols-2 gap-1.5">
             <NavLink
               to={`/team/${team.id}/about`}
-              aria-label="About Gatherapp.gg"
               className={({ isActive }) =>
-                `ml-auto flex h-6 w-6 shrink-0 self-start items-center justify-center rounded-full transition ${
+                `flex h-7 items-center justify-center gap-1.5 rounded-[7px] border text-[11px] font-semibold transition ${
                   isActive
-                    ? "bg-surface-2 text-ink"
-                    : "text-faint hover:bg-surface-2 hover:text-ink"
+                    ? "border-ink bg-surface text-ink"
+                    : "border-line text-muted hover:bg-surface hover:text-ink"
                 }`
               }
             >
               <svg
-                width="16"
-                height="16"
+                width="12"
+                height="12"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 11v5" />
                 <path d="M12 8h.01" />
               </svg>
+              About
             </NavLink>
+            <a
+              href={COMMUNITY_DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-7 items-center justify-center gap-1.5 rounded-[7px] border border-line text-[11px] font-semibold text-muted transition hover:bg-surface hover:text-ink"
+            >
+              <span className="flex text-[#5865F2]">
+                <DiscordIcon size={12} />
+              </span>
+              Discord
+            </a>
           </div>
         </div>
       </aside>
@@ -486,6 +502,16 @@ export default function AppShell({
                 }}
               >
                 About Gatherapp.gg
+              </MenuItem>
+              {/* Sidemenyen finst ikkje på mobil, så Discord-lenka ligg her òg. */}
+              <MenuItem
+                icon={<span className="text-[#5865F2]"><DiscordIcon size={15} /></span>}
+                onClick={() => {
+                  setMenuOpen(false);
+                  window.open(COMMUNITY_DISCORD_URL, "_blank", "noopener,noreferrer");
+                }}
+              >
+                Join our Discord
               </MenuItem>
               <MenuItem
                 icon={iconJoinTeam}

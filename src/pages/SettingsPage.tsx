@@ -1206,7 +1206,7 @@ const tabGroups: { key: TabKey; label: string }[][] = [
   ],
   [
     { key: "sharing", label: "Sharing" },
-    { key: "discord", label: "Discord" },
+    { key: "discord", label: "Discord bot" },
   ],
 ];
 const tabs = tabGroups.flat();

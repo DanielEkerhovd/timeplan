@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { isInviteCode, joinTeam, normalizeInviteCode, setActiveTeamId, setPendingInvite } from '../lib/teams'
 import { friendlyError } from '../lib/types'
 import { Button, Card, ErrorText, Eyebrow, Spinner } from '../components/ui'
-import { ChatIcon } from './Login'
+import { LoginIcon } from './Login'
 
 /**
  * Invitasjonslenka: /join/<KODE>. Lagnavnet vises først etter innlogging – å slå opp koden
@@ -123,8 +123,8 @@ export default function JoinPage() {
         ) : (
           <>
             <Button onClick={() => void handleLogin()} className="h-[52px] w-full">
-              <ChatIcon />
               Sign in with Discord
+              <LoginIcon />
             </Button>
             <p className="text-center text-[13px] leading-relaxed text-faint">
               We only use your name and avatar from Discord. Nothing is posted on your behalf.

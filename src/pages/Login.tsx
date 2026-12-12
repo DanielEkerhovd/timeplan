@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { COMMUNITY_DISCORD_URL, DiscordIcon } from '../lib/community'
 import { AvatarStack, Button, DotRow, ErrorText } from '../components/ui'
 
 /**
@@ -58,10 +59,24 @@ export default function Login() {
 
           <div className="flex flex-col gap-3">
             <ErrorText>{error}</ErrorText>
-            <Button onClick={handleLogin} className="h-[60px] w-full gap-3 text-[16px] sm:w-fit sm:px-9">
-              <ChatIcon />
-              Sign in with Discord
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button onClick={handleLogin} className="h-[60px] w-full gap-3 text-[16px] sm:w-fit sm:px-9">
+                Sign in with Discord
+                <LoginIcon />
+              </Button>
+              {/* Lys knapp, berre logoen har Discord-fargen. Innlogginga er hovudvalet. */}
+              <a
+                href={COMMUNITY_DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-[60px] w-full items-center justify-center gap-3 whitespace-nowrap rounded-xl border-[1.5px] border-line bg-surface px-7 text-[12px] font-bold text-ink transition hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green sm:w-fit"
+              >
+                <span className="text-[#5865F2]">
+                  <DiscordIcon size={18} />
+                </span>
+                Join our Discord
+              </a>
+            </div>
           </div>
         </div>
 
@@ -484,12 +499,12 @@ function Mark() {
   )
 }
 
-export function ChatIcon() {
+export function LoginIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5z" />
-      <circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none" />
-      <circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none" />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 8V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-2" />
+      <path d="M3 12h13l-3-3" />
+      <path d="M13 15l3-3" />
     </svg>
   )
 }

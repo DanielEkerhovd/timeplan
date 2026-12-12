@@ -1,30 +1,24 @@
-import type { ReactNode } from "react";
-import { Eyebrow, Tip, useToast } from "../components/ui";
+import { useState, type ReactNode } from "react";
+import { CloseButton, Eyebrow, Modal } from "../components/ui";
+import {
+  COMMUNITY_DISCORD_URL,
+  DiscordIcon,
+  SUPPORT_EMBED_URL,
+  SUPPORT_URL,
+} from "../lib/community";
 
 /**
- * Om appen. Nås fra merket nederst i sidemenyen, og fra brukermenyen på mobil.
+ * Om appen. Nås frå boksen under merket i sidemenyen, og frå brukarmenyen på mobil.
  *
- * Sida svarer på tre ting, i den rekkefølgen folk lurer på dem: hva dette gjør,
- * hva andre kan se om deg, og hvem som står bak. Ingen data hentes her.
+ * Sida svarer på det folk lurer på, i den rekkefølgja: kva dette gjer, kva boten
+ * gjer, kva andre kan sjå om deg, og kven som står bak. Ingen data blir henta her.
  */
 export default function AboutPage() {
-  const toast = useToast();
-
-  async function copy(value: string, what: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast(`${what} copied`);
-    } catch {
-      window.prompt(`Copy ${what.toLowerCase()}`, value);
-    }
-  }
-
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:-mr-8 lg:overflow-y-auto lg:pr-8">
       <div className="flex w-full max-w-[1240px] flex-col gap-5">
-        {/* Toppen: merket stort én gang, med det appen faktisk gjør ved siden av. */}
+        {/* Toppen: merket stort éin gong, med det appen faktisk gjer ved sida av. */}
         <section className="flex flex-col gap-6 rounded-[20px] bg-surface p-6 shadow-card sm:p-8 lg:flex-row lg:items-center lg:gap-10">
-          {/* Wrap: se Login — navnet faller under merket på de smaleste skjermene. */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] bg-ink text-bg">
               <svg
@@ -50,128 +44,178 @@ export default function AboutPage() {
               </span>
             </div>
           </div>
-          <p className="max-w-[440px] text-[15px] leading-relaxed text-muted lg:border-l lg:border-line-soft lg:pl-10">
-            Keeps track of your group's availability. Plan scrims, matches,
-            hangouts or whatever, and share a link to the week on Discord. No
-            signups, no ads, no tracking.
+          <p className="max-w-[480px] text-[15px] leading-relaxed text-muted lg:border-l lg:border-line-soft lg:pl-10">
+            Keeps track of when your group is free. Plan scrims, practices,
+            meetups or whatever, and share the week on Discord. No signups, no
+            ads, no tracking.
           </p>
         </section>
 
-        {/* Fire steg, ett kort hver, så det leses som en flyt og ikke en punktliste. */}
-        <section className="flex flex-col gap-3">
-          <h2 className="px-1 text-[15px] font-extrabold">How it works</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Step
-              n="1"
+        {/* Same kort som resten av sida: ikon og tittel øvst, fire korte delar under. */}
+        <Panel
+          icon={
+            <Stroke>
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </Stroke>
+          }
+          title="How it works"
+        >
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-0">
+            <Part
               title="Mark your week"
-              body="Tap the blocks you can make. Every tap saves right away — there is no submit button."
+              text="Set your availability for the week by pressing the blocks when you are free."
             />
-            <Step
-              n="2"
+            <Part
               title="See the overlap"
-              body="Owners and admins get a grid of how many can make each block, and a list of the ones everybody can."
+              text="Admins get an overview of who is free when, and can plan accordingly."
             />
-            <Step
-              n="3"
+            <Part
               title="Book it"
-              body="Click a block to put a scrim, a match or anything else there. People join with one tap."
+              text="Book your scrim, practice or meetup in the app. People join the scheduled event in the app or on Discord."
             />
-            <Step
-              n="4"
-              title="Share the week"
-              body="One link shows what is booked and who joined. Paste it on Discord and it unfolds as an image."
+            <Part
+              title="Share it on Discord"
+              text="Share a link to the week, or add the bot and let it keep a channel up to date automatically."
             />
           </div>
-        </section>
+        </Panel>
 
+        {/* To vegar til Discord, side om side. Boten er valfri, lenka fungerer utan. */}
         <div className="grid gap-3 lg:grid-cols-2">
-          {/* Personvern først: det er det folk faktisk lurer på når de blir lagt til. */}
           <Panel
             icon={
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <Stroke>
+                <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" />
+                <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
+              </Stroke>
+            }
+            title="Share a link"
+          >
+            <p className="text-[13px] leading-relaxed text-muted">
+              You don't need the bot. Share a link to the week and everyone can
+              see what is planned.
+            </p>
+            <Line
+              label="Turn it on"
+              text="The team owner turns on sharing in Settings."
+            />
+            <Line
+              label="Paste it"
+              text="Press Share week on Discord to copy the link, and paste it in any channel. Discord shows it as an image of the week."
+            />
+            <Line
+              label="What it shows"
+              text="What is booked, who joined, and when the whole team is free. You don't need to log in to open it."
+            />
+            <Line
+              label="Good to know"
+              text="Discord keeps its own copy of the image. A new link stops the old one from working, but posts that are already up stay the same."
+            />
+          </Panel>
+
+          <Panel
+            icon={
+              <span className="flex text-[#5865F2]">
+                <DiscordIcon size={17} />
+              </span>
+            }
+            title="Add the bot"
+          >
+            <p className="text-[13px] leading-relaxed text-muted">
+              Want Discord to stay up to date by itself? Add the bot and it does
+              the posting for you.
+            </p>
+            <Line
+              label="The week"
+              text="The bot posts the whole week in one message and updates it when something changes. Each new week gets a new post with a ping."
+            />
+            <Line
+              label="Changes"
+              text="New, moved or cancelled events get their own message. People can join right from Discord."
+            />
+            <Line
+              label="Reminders"
+              text="The bot reminds people who haven't set their availability, and pings everyone who joined before an event starts."
+            />
+            <Line
+              label="Setup"
+              text="The team owner connects the bot in Settings. Pick the channels and who gets pinged, then send a test. Type /week on Discord to see the plan."
+            />
+          </Panel>
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-2">
+          {/* Personvern: det folk faktisk lurer på når dei blir lagt til. */}
+          <Panel
+            icon={
+              <Stroke>
                 <rect x="4" y="10" width="16" height="11" rx="3" />
                 <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-              </svg>
+              </Stroke>
             }
             title="What others can see"
           >
             <Line
               label="In your team"
-              text="Everyone sees who is free when. That is the whole point of the grid."
+              text="Everyone on the team can see who is free when."
+            />
+            <Line
+              label="On Discord"
+              text="Only what is booked and who joined. Your availability stays in the app."
             />
             <Line
               label="On a shared link"
-              text="What is booked, who joined, and the blocks where the whole team is free. Never who is free when, and never anyone's account."
+              text="What is booked, who joined, and when the whole team is free. Never who is free when, or anyone's account."
             />
             <Line
               label="The link itself"
-              text="A 14-character code from an alphabet of 31 — it cannot be guessed. The owner can replace it at any time, which kills the old one."
+              text="The link uses a 14 character code that can't be guessed. The owner can make a new one at any time, and the old one stops working."
             />
             <Line
               label="Your Discord"
-              text="We read your name and avatar. Nothing is ever posted on your behalf."
+              text="We only use your name and avatar. The bot never posts as you and never pings the whole server. You can turn off DMs from the bot in your profile."
             />
           </Panel>
 
           <Panel
             icon={
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <Stroke>
                 <path d="M8 17l-5-5 5-5M16 7l5 5-5 5" />
-              </svg>
+              </Stroke>
             }
             title="Under the hood"
           >
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                "React",
-                "TypeScript",
-                "Vite",
-                "Tailwind",
-                "Postgres",
-                "Supabase",
-                "Discord OAuth",
-                "Vercel",
-              ].map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-muted"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
             <p className="text-[13px] leading-relaxed text-muted">
-              Every rule about who may read or write what lives in the database,
-              on the rows themselves — not in the app. So it holds even for
-              someone who skips the app and talks to the API directly.
+              Built with well known tools that developers use every day. Only
+              your team can see your team's data.
             </p>
-            <p className="text-[13px] leading-relaxed text-muted">
-              The security rules have their own test suite that runs on every
-              change: a couple of hundred checks that outsiders stay out and
-              members only reach their own team.
-            </p>
+            <Line
+              label="React"
+              text="The app itself, written in TypeScript and built with Vite."
+            />
+            <Line
+              label="Tailwind"
+              text="All the styling, in light and dark mode."
+            />
+            <Line
+              label="Supabase"
+              text="The database, login with Discord and live updates."
+            />
+            <Line
+              label="Vercel"
+              text="Hosting for the app, the share images and the Discord bot."
+            />
+            <Line
+              label="Discord"
+              text="Sign in, the bot, and the links that show up as images."
+            />
           </Panel>
         </div>
 
-        {/* Kontakt: to måter, begge ett klikk unna. */}
+        <SupportCard />
+
+        {/* Kontakt: same hierarki som framsida. Éin mørk knapp, Discord lys ved sida av. */}
         <section className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex max-w-[460px] flex-col gap-1.5">
             <h2 className="text-[15px] font-extrabold">Who made it</h2>
@@ -185,9 +229,8 @@ export default function AboutPage() {
               >
                 Daniel Ekerhovd
               </a>
-              , a frontend developer in Norway. Something broken, or missing
-              something your team needs? Say so — it goes straight to the person
-              writing the code.
+              , a frontend developer in Norway. Found a bug, or missing
+              something your team needs? Send me a message.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -195,39 +238,23 @@ export default function AboutPage() {
               href="mailto:daniel@webvest.no"
               className="flex h-11 items-center gap-2.5 rounded-full bg-ink px-4 text-[13px] font-bold text-on-ink transition hover:brightness-110"
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <Stroke>
                 <rect x="3" y="5" width="18" height="14" rx="3" />
                 <path d="M3.5 7l8.5 6 8.5-6" />
-              </svg>
+              </Stroke>
               daniel@webvest.no
             </a>
-            <Tip text="Copy the Discord name">
-            <button
-              type="button"
-              onClick={() => void copy("fabbiel", "Discord name")}
+            <a
+              href={COMMUNITY_DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex h-11 items-center gap-2.5 rounded-full border-[1.5px] border-line bg-surface px-4 text-[13px] font-bold transition hover:border-faint"
             >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="text-[#5865F2]"
-              >
-                <path d="M19.3 5.6A16.9 16.9 0 0 0 15.1 4.3l-.2.4a15.7 15.7 0 0 1 3.7 1.2 13.6 13.6 0 0 0-11.2 0A15.7 15.7 0 0 1 11.1 4.7L10.9 4.3A16.9 16.9 0 0 0 6.7 5.6 17.6 17.6 0 0 0 3.7 17.4a16.9 16.9 0 0 0 5.1 2.6l.6-1a11.2 11.2 0 0 1-1.7-.8l.4-.3a12.1 12.1 0 0 0 9.8 0l.4.3a11.2 11.2 0 0 1-1.7.8l.6 1a16.9 16.9 0 0 0 5.1-2.6 17.6 17.6 0 0 0-3-11.8ZM9.4 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm5.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z" />
-              </svg>
-              fabbiel
-            </button>
-            </Tip>
+              <span className="flex text-[#5865F2]">
+                <DiscordIcon size={17} />
+              </span>
+              Join our Discord
+            </a>
           </div>
         </section>
 
@@ -239,16 +266,103 @@ export default function AboutPage() {
   );
 }
 
-/** Ett steg i «How it works». Nummeret bærer rekkefølgen, så teksten slipper. */
-function Step({ n, title, body }: { n: string; title: string; body: string }) {
+/**
+ * Tips via Ko-fi. Skjemaet deira blir først lasta når nokon trykkjer på knappen,
+ * så sida held seg fri for tredjepartskode og cookies til den som besøkjer vel det sjølv.
+ */
+function SupportCard() {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-[18px] bg-surface p-5 shadow-card">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-soft text-[13px] font-extrabold text-green-ink">
-        {n}
-      </span>
-      <span className="text-[14px] font-extrabold">{title}</span>
-      <span className="text-[13px] leading-relaxed text-muted">{body}</span>
+    <section className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex max-w-[520px] flex-col gap-1.5">
+        <h2 className="text-[15px] font-extrabold">Support the app</h2>
+        <p className="text-[13px] leading-relaxed text-muted">
+          Gatherapp.gg is free, with no ads and nothing behind a paywall. If it
+          helps your team, you can buy me a coffee. It goes towards running the
+          app and keeping it free for everyone.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-11 shrink-0 items-center justify-center gap-2.5 self-start rounded-full bg-ink px-5 text-[16px] font-bold text-on-ink transition hover:brightness-110 lg:self-auto"
+      >
+        <CoffeeIcon />
+        Buy me a coffee
+      </button>
+
+      {open && (
+        <Modal onClose={() => setOpen(false)} width={460}>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-surface-2 text-muted">
+                  <CoffeeIcon />
+                </span>
+                <h2 className="text-[15px] font-extrabold">Buy me a coffee</h2>
+              </div>
+              <CloseButton onClick={() => setOpen(false)} />
+            </div>
+            {/* Ko-fi blir først lasta her, når modalen er open. Høgda passar skjermen, så modalen sjølv ikkje treng å rulle. */}
+            <iframe
+              src={SUPPORT_EMBED_URL}
+              title="Tip Gatherapp.gg on Ko-fi"
+              className="h-[min(640px,70vh)] w-full rounded-[14px] border border-line-soft bg-white"
+            />
+            <p className="text-[12px] text-faint">
+              Form not showing?{" "}
+              <a
+                href={SUPPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-muted underline decoration-line underline-offset-2 hover:text-ink"
+              >
+                Open it on Ko-fi
+              </a>
+            </p>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
+function CoffeeIcon() {
+  return (
+    <Stroke>
+      <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" />
+      <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" />
+      <path d="M8 3v3M12 3v3" />
+    </Stroke>
+  );
+}
+
+/** Ein del av «How it works». Same skrift som Line, men ståande, så fire får plass i breidda. */
+function Part({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex flex-col gap-1 border-line-soft max-sm:[&:not(:first-child)]:border-t max-sm:[&:not(:first-child)]:pt-3 sm:max-xl:[&:nth-child(n+3)]:border-t sm:max-xl:[&:nth-child(n+3)]:pt-3 xl:px-5 xl:first:pl-0 xl:last:pr-0 xl:[&:not(:first-child)]:border-l">
+      <span className="text-[12px] font-extrabold">{title}</span>
+      <span className="text-[13px] leading-relaxed text-muted">{text}</span>
     </div>
+  );
+}
+
+/** Lite strekikon, same storleik og strek som resten av sida. */
+function Stroke({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
   );
 }
 
@@ -262,7 +376,7 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3.5 rounded-[20px] bg-surface p-6 shadow-card">
+    <div className="flex h-full flex-col gap-3.5 rounded-[20px] bg-surface p-6 shadow-card">
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-surface-2 text-muted">
           {icon}
