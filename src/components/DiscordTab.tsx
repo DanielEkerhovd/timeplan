@@ -768,7 +768,10 @@ function Connected({ team, state, isOwner, run, error, onRerun }: { team: MyTeam
             </Card>
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-3">
+        {/* xl:h-0 + xl:min-h-full: kolonna tek like mykje høgd som innstillingane ved
+            sida av, men gir ikkje sjølv noko høgd til raden. Ein lang logg kan då
+            ikkje strekkje innstillingskorta. Lista rullar inne i kortet i staden. */}
+        <div className="flex min-w-0 flex-col gap-3 xl:h-0 xl:min-h-full">
           <div className="px-1">
             <Eyebrow>Activity</Eyebrow>
           </div>
@@ -1142,9 +1145,9 @@ function LogCard({ state, last, isOwner, run }: { state: DiscordState; last: Dis
         // overscroll-auto: når lista er på toppen eller botnen, held sida fram med
         // å rulle. overscroll-contain stoppa hjulet heilt, og då stod sida bom
         // fast så lenge peikaren var over loggen.
-        // max-h: ein lang logg skal ikkje strekkje raden, og dermed innstillingskorta
-        // ved sida av. Om lag åtte meldingar synest, resten rullar ein seg ned til.
-        <div className="flex max-h-[360px] min-h-0 flex-1 flex-col overflow-y-auto overscroll-auto pr-1">
+        // Side om side (xl) fyller lista ledig plass i kolonna. Under kvarandre er
+        // det ingen kolonne å fylle, så då stoppar ho på om lag åtte meldingar.
+        <div className="flex min-h-[160px] flex-1 flex-col overflow-y-auto overscroll-auto pr-1 max-xl:max-h-[360px]">
           {state.log.map((l, i) => (
             <div key={l.id} className={`grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 py-2.5 ${i ? "border-t border-line-soft" : ""}`}>
               <span className="text-[12px] font-extrabold text-muted">{KIND_LABEL[l.kind]}</span>
